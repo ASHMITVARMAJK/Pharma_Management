@@ -1,6 +1,6 @@
 # Integrated Pharmaceutical Industry Management System
 
-FastAPI + SQLAlchemy backend, React + Vite + Tailwind + Recharts frontend. Covers procurement, inventory, quality
+FastAPI + PostgreSQL backend, React + Vite + Tailwind + Recharts frontend. Covers procurement, inventory, quality
 (QC/QA), production, batch traceability and recall, warehouse/distribution, controlled documents/SOPs, reports
 (Excel/PDF), notifications, audit trail, and role-based access.
 

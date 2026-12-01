@@ -2,7 +2,7 @@
 
 ## 1. Architecture
 
-Modular monolith: **React (Vite, Tailwind, Recharts) → FastAPI REST API → SQLAlchemy → PostgreSQL** (SQLite for local dev).
+Modular monolith: **React (Vite, Tailwind, Recharts) → FastAPI REST API → PostgreSQL** (SQLite for local dev).
 
 ```
 backend/
@@ -32,7 +32,7 @@ Local (SQLite): see README. Production-style: `docker compose up -d --build` aft
 ### Environment variables (backend)
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:///./pharma.db` | SQLAlchemy URL; PostgreSQL: `postgresql+psycopg2://user:pass@host:5432/pharma` |
+| `DATABASE_URL` | `sqlite:///./pharma.db` | Database URL; PostgreSQL: `postgresql+psycopg2://user:pass@host:5432/pharma` |
 | `SECRET_KEY` | dev value | JWT signing key. **Startup is refused in production if it is the default or < 32 chars** |
 | `ENVIRONMENT` | `development` | `production` enables HSTS, hides `/docs`, enforces the key check |
 | `AUTO_CREATE_TABLES` | `true` | dev convenience; set `false` in production and use Alembic |
@@ -46,7 +46,7 @@ Local (SQLite): see README. Production-style: `docker compose up -d --build` aft
 
 ## 3. Database and migrations
 
-* Schema is defined by the SQLAlchemy models; Alembic revision `0001` creates everything.
+* Schema is defined by the backend models; Alembic revision `0001` creates everything.
   Upgrade: `alembic upgrade head`. After changing a model: `alembic revision --autogenerate -m "describe change"`, review the
   generated file, then upgrade. `alembic check` reports drift between models and database.
 * The migration was verified on SQLite (upgrade, drift check, full test suites, downgrade). **It has not been run against
