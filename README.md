@@ -60,7 +60,4 @@ several approvers per step) with a **My approvals** inbox, **electronic signatur
 customer notices / acknowledgements / returns, disposition, authority notification, closure and report), admin & edit screens (employees, roles/permissions, master-data edits, in-process QC), optional daily
 **e-mail alert digest** (off until SMTP is configured), and **GitHub Actions CI**. See `docs/USER_GUIDE.md` and `docs/TECHNICAL.md` for details.
 
-## Not a validated GMP system
-This is a demonstrable application, not a validated computerized system. It makes no claim of GMP, 21 CFR Part 11 or
-Annex 11 compliance; regulated use needs formal validation, electronic-signature controls and regulatory review
-(see TECHNICAL.md §7 and §10 for the specific gaps).
+
