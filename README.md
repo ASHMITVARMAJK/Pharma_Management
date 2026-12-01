@@ -58,8 +58,7 @@ an extended **dashboard** (PO summary, suppliers, warehouse stock, department su
 **pick verification** on dispatch orders (optional “scan before ship” policy), **configurable approval workflows** (multi-step, role / permission based, value thresholds,
 several approvers per step) with a **My approvals** inbox, **electronic signatures** (password re-entry, signature manifestation, tamper-evident chain, verification), **product recall execution** (impact, approval, recall hold,
 customer notices / acknowledgements / returns, disposition, authority notification, closure and report), admin & edit screens (employees, roles/permissions, master-data edits, in-process QC), optional daily
-**e-mail alert digest** (off until SMTP is configured), and **GitHub Actions CI**. Known gaps against the original proposal are
-listed in `docs/MANUAL_TEST_CHECKLIST.md`.
+**e-mail alert digest** (off until SMTP is configured), and **GitHub Actions CI**. See `docs/USER_GUIDE.md` and `docs/TECHNICAL.md` for details.
 
 ## Not a validated GMP system
 This is a demonstrable application, not a validated computerized system. It makes no claim of GMP, 21 CFR Part 11 or
