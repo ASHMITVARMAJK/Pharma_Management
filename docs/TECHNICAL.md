@@ -2,7 +2,7 @@
 
 ## 1. Architecture
 
-Modular monolith: **React (Vite, Tailwind, Recharts) → FastAPI REST API → PostgreSQL** (SQLite for local dev).
+Modular monolith: **React (Vite, Tailwind, Recharts) → FastAPI REST API → PostgreSQL**.
 
 ```
 backend/
@@ -26,13 +26,13 @@ docker-compose.yml     db (PostgreSQL 16) + backend + web (nginx serving the SPA
 
 ## 2. Running
 
-Local (SQLite): see README. Production-style: `docker compose up -d --build` after copying `.env.example` to `.env`
+Local development: see README. Production-style: `docker compose up -d --build` after copying `.env.example` to `.env`
 (see §9). Interactive API docs are at `/docs` in development (disabled when `ENVIRONMENT=production`).
 
 ### Environment variables (backend)
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:///./pharma.db` | Database URL; PostgreSQL: `postgresql+psycopg2://user:pass@host:5432/pharma` |
+| `DATABASE_URL` | *(set in `.env`)* | Database URL; PostgreSQL: `postgresql+psycopg2://user:pass@host:5432/pharma` |
 | `SECRET_KEY` | dev value | JWT signing key. **Startup is refused in production if it is the default or < 32 chars** |
 | `ENVIRONMENT` | `development` | `production` enables HSTS, hides `/docs`, enforces the key check |
 | `AUTO_CREATE_TABLES` | `true` | dev convenience; set `false` in production and use Alembic |
@@ -49,7 +49,7 @@ Local (SQLite): see README. Production-style: `docker compose up -d --build` aft
 * Schema is defined by the backend models; Alembic revision `0001` creates everything.
   Upgrade: `alembic upgrade head`. After changing a model: `alembic revision --autogenerate -m "describe change"`, review the
   generated file, then upgrade. `alembic check` reports drift between models and database.
-* The migration was verified on SQLite (upgrade, drift check, full test suites, downgrade). **It has not been run against
+* The migration was verified (upgrade, drift check, full test suites, downgrade). **It has not been run against
   PostgreSQL in this environment** (no PostgreSQL/Docker available) – run it on a scratch database first.
 * Quantities are `Numeric(14,3)` returned as floats; money is `Numeric(14,2)`.
 * Stock is tracked **per batch** (`material_batches.quantity`) with an append-only ledger (`inventory_transactions`).
@@ -122,8 +122,8 @@ dispatches. Available = released, unexpired quantity − reserved. Adjustments c
 * **Bound to the record:** `content_hash` is SHA-256 of a canonical rendering of the record's content at signing time (PO: supplier + items; requisition; plan; formulation; manufacturing order;
   QC inspection incl. all results; document version incl. the file's SHA-256) - never its status. **Append-only and chained:** `signature_hash = SHA-256(prev_hash | signed facts)`; there is no
   update/delete route, only `GET /api/signatures` (filters), `/record/{type}/{id}` and `/verify`. `verify` re-computes the chain (detects altered or removed rows) and re-hashes each signed
-  record's current content (detects records changed after signing). On PostgreSQL a transaction-level advisory lock keeps the chain linear under concurrency; on SQLite (development only) two
-  simultaneous signings could race.
+  record's current content (detects records changed after signing). A transaction-level advisory lock keeps the chain linear under concurrency (without it two
+  simultaneous signings could race).
 * **Where signing applies:** (1) per **approval-workflow step** (`signature: true`; the approve/reject call must carry `password`; the approval action stores `signature_id`); (2) policy settings
   `esign_inspections`, `esign_documents`, `esign_training` (0/1, default 0, `setting:write`) for QC decisions, SOP version review and SOP acknowledgement. A password sent voluntarily is
   always honoured and signs. The signature is created in the same transaction as the action and is rolled back with it if the action is refused.
@@ -168,7 +168,7 @@ dispatches. Available = released, unexpired quantity − reserved. Adjustments c
 * **Ledger:** a split writes `transfer` entries `−q` on the parent and `+q` on the child, so the ledger total still equals the sum of batch quantities.
 * **Migration 0004** adds `material_batches.parent_batch_id`, `manufacturing_orders.rework_returned_qty`, `stock_transfers.quantity/new_batch_id`.
 * **Trends:** `GET /api/dashboard/trends?months=6` (1–24) groups completed orders, inspection decisions, deviations, shipments, PO value and ledger entries by
-  month in Python (portable across SQLite/PostgreSQL); each section needs the matching read permission.
+  month in Python (done in Python); each section needs the matching read permission.
 * **Filters:** `warehouse_id` on `/stock/summary`, `/stock/batches`, `/distribution/finished-stock|transfers|dispatches`; `department_id` on `/users`,
   `/documents`, `/requisitions`, `/production/plans`. A department filter only narrows – the department visibility rules still apply first.
 * **Frontend:** pages are loaded with `React.lazy`; the charting library is only downloaded with the Dashboard page.
@@ -249,11 +249,11 @@ segregation of duties, uploads, exports, lockout, rate limiting and headers. The
 There are no frontend automated tests; the UI was build-checked (`npm run build`) but not covered by browser tests.
 
 ### Continuous integration
-`.github/workflows/ci.yml` runs on every push / pull request: (1) **backend-sqlite** (Python 3.12 and 3.13): applies the Alembic
+`.github/workflows/ci.yml` runs on every push / pull request: (1) **backend-tests** (Python 3.12 and 3.13): applies the Alembic
 migrations to an empty database, fails if the models have changes without a migration (`alembic check`), seeds, then runs all six
 test suites; (2) **backend-postgres**: the same against a PostgreSQL 16 service container; (3) **frontend**: `npm ci` + production
 build; (4) **docker-smoke**: builds the images, starts the whole compose stack, logs in through the nginx proxy, reads the dashboard
-and runs `scripts/backup.sh`. The SQLite job was reproduced locally from an empty database (all six suites pass). **The PostgreSQL and
+and runs `scripts/backup.sh`. **The PostgreSQL and
 Docker jobs have never run yet** (no PostgreSQL/Docker on the development machine) – the first push to GitHub is their first
 execution, so expect to fix small things there. Migrations: `0001` initial schema, `0002` e-mail alerts. Existing development
 databases created by `create_all` pick up new *tables* automatically on start; for any other change run `alembic upgrade head`

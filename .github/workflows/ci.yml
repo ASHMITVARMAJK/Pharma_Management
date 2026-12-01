@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Migrations + every end-to-end API suite on SQLite.
-  backend-sqlite:
+  # Migrations + every end-to-end API suite on a fresh database.
+  backend-tests:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -109,7 +109,7 @@ jobs:
   # Build the real images, start the whole stack, and log in through the nginx proxy.
   docker-smoke:
     runs-on: ubuntu-latest
-    needs: [backend-sqlite, frontend]
+    needs: [backend-tests, frontend]
     steps:
       - uses: actions/checkout@v4
       - name: Create a throwaway .env

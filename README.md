@@ -7,7 +7,8 @@ FastAPI + PostgreSQL backend, React + Vite + Tailwind + Recharts frontend. Cover
 * **User guide:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 * **Technical documentation** (architecture, workflows, security, deployment, limitations): [docs/TECHNICAL.md](docs/TECHNICAL.md)
 
-## Run locally (SQLite, no Docker needed)
+## Run locally (development)
+Needs a PostgreSQL database; set `DATABASE_URL` in `backend/.env` (see `.env.example`).
 Backend (http://localhost:8000, API docs at /docs):
 ```
 cd backend
